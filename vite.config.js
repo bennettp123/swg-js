@@ -19,6 +19,7 @@ import {readFileSync, readdirSync, writeFileSync} from 'fs';
 import {visualizer} from 'rollup-plugin-visualizer';
 import commonjs from '@rollup/plugin-commonjs';
 import replace from '@rollup/plugin-replace';
+import typescript from '@rollup/plugin-typescript';
 
 import {resolveConfig} from './build-system/tasks/compile-config';
 const args = require('./build-system/tasks/args');
@@ -83,6 +84,19 @@ const plugins = [
       }
     },
   },
+  typescript({
+    compilerOptions: {
+      ...require('./tsconfig.json').compilerOptions,
+      emitDeclarationOnly: true,
+      declarationDir: './dist/types',
+      outDir: './dist/types',
+      declaration: true,
+      declarationMap: true,
+      allowJs: true,
+    },
+    include: ['./src/**/*.(ts|js)'],
+    exclude: ['node_modules', './test/**', './build-system/**', '**/*.spec.(ts|js)', '**/*.test.(ts|js)', '**/*-test.(ts|js)'],
+  }),
 ];
 if (args.visualize) {
   // Visualize bundle to see which modules are taking up space.
